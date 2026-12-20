@@ -156,7 +156,22 @@ func (r *profile) LoginOTP(ctx context.Context, req LoginRequest) (entity.Tokens
 }
 
 func (r *profile) Refresh(ctx context.Context, req RefreshRequest) (entity.Tokens, error) {
+	// req.RefreshToken is the encrypted refresh hash. Decrypt + parse it to
+	// recover the user login, which the refresh lookup query also requires.
+	plainRefresh, err := r.jwtHashing.Decrypt(req.RefreshToken)
+	if err != nil {
+		return entity.Tokens{}, fmt.Errorf("Refresh.Decrypt: %w", err)
+	}
+	detail, err := r.jwtManager.Parse(plainRefresh)
+	if err != nil {
+		return entity.Tokens{}, fmt.Errorf("Refresh.Parse: %w", err)
+	}
+	if !detail.IsValid || detail.IsExpired {
+		return entity.Tokens{}, fmt.Errorf("Refresh: refresh token invalid or expired")
+	}
+
 	oldRef, err := r.usersRepo.GetRefreshToken(ctx, psql.GetRefreshReq{
+		Login:     &detail.UserLogin,
 		Hash:      &req.RefreshToken,
 		UserAgent: &req.UserAgent,
 	})

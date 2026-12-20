@@ -1,0 +1,26 @@
+grpc:
+    host: "127.0.0.1"
+    port: 9888
+    enable: true
+
+psql:
+    provider: "postgres"
+    username: "event_source"
+    password: "event_source"
+    host: "localhost"
+    port: 5432
+    dbname: sausage_auth
+
+issuer: "event_front"
+
+OTPHashSecretKey: "cd2ad51e7f2447f7bcd70d7f55cfb5ff5b7e1156877c08ce93ee4d2b460270e0"
+JWTHashSecretKey: "944d67feae61092304b0e8e05680ea186f6baf41696fe823943ae1879ce272eb"
+JWTSecretKey: "217646528907154511a85dafa96315d3b446ae266b020b23f102743add695477"
+
+AccessExp: 15m
+RefreshExp: 246h
+
+Memcache:
+    host: "127.0.0.1"
+    port: 11211
+    enable: true
